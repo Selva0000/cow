@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 jobs:
@@ -15,6 +14,21 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Check Docker secrets
+        env:
+          USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$USERNAME" ]; then
+            echo "DOCKERHUB_USERNAME is missing"
+            exit 1
+          fi
+          if [ -z "$TOKEN" ]; then
+            echo "DOCKERHUB_TOKEN is missing"
+            exit 1
+          fi
+          echo "Both Docker secrets are available"
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -31,5 +45,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+            selva0000/wisecow:latest
+            selva0000/wisecow:${{ github.sha }}
