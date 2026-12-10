@@ -18,14 +18,12 @@ spec:
         app: wisecow
 
     spec:
-      containers:
+            containers:
         - name: wisecow
-          image: selva0000/wisecow:latest
+          image: 671835809334.dkr.ecr.ap-south-1.amazonaws.com/wisecow:latest
           imagePullPolicy: Always
-
           ports:
             - containerPort: 4499
-
           resources:
             requests:
               memory: "64Mi"
@@ -33,3 +31,5 @@ spec:
             limits:
               memory: "256Mi"
               cpu: "500m"
+      imagePullSecrets:
+        - name: ecr-secret
