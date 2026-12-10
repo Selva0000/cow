@@ -1,24 +1,21 @@
 
 apiVersion: apps/v1
 kind: Deployment
-
 metadata:
   name: wisecow-deployment
-
 spec:
   replicas: 1
-
   selector:
     matchLabels:
       app: wisecow
-
   template:
     metadata:
       labels:
         app: wisecow
-
     spec:
-            containers:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
         - name: wisecow
           image: 671835809334.dkr.ecr.ap-south-1.amazonaws.com/wisecow:latest
           imagePullPolicy: Always
@@ -31,5 +28,3 @@ spec:
             limits:
               memory: "256Mi"
               cpu: "500m"
-      imagePullSecrets:
-        - name: ecr-secret
