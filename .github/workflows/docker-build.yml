@@ -19,29 +19,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Check Docker secrets
-        env:
-          USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          if [ -z "$USERNAME" ]; then
-            echo "DOCKERHUB_USERNAME is missing"
-            exit 1
-          fi
-          if [ -z "$TOKEN" ]; then
-            echo "DOCKERHUB_TOKEN is missing"
-            exit 1
-          fi
-          echo "Both Docker secrets are available"
-
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Docker Hub Login
-        uses: docker/login-action@v3
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          role-to-assume: arn:aws:iam::671835809334:role/GitHubActions-Wisecow-ECR
+          aws-region: ap-south-1
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and Push Image
         uses: docker/build-push-action@v6
@@ -49,5 +35,5 @@ jobs:
           context: .
           push: true
           tags: |
-            selva0000/wisecow:latest
-            selva0000/wisecow:${{ github.sha }}
+            671835809334.dkr.ecr.ap-south-1.amazonaws.com/wisecow:latest
+            671835809334.dkr.ecr.ap-south-1.amazonaws.com/wisecow:${{ github.sha }}
